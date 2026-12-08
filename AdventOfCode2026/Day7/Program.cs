@@ -6,7 +6,7 @@ public class Day7
 	{
 		First first = new First();
 		first.Run();
-		/*Second second = new Second();
-		second.Run();*/
+		Second second = new Second();
+		second.Run();
 	}
 }
