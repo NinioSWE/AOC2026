@@ -33,14 +33,20 @@ public class Second
 				{
 					places.Add(words[4], new Place(words[4]));
 				}
+
+
+				var xandy = words[2].Split(",");
+				places[words[0]].offsets.Add((places[words[4]], new Vector2(int.Parse(xandy[0]), int.Parse(xandy[1]))));
+				places[words[4]].offsets.Add((places[words[0]], -new Vector2(int.Parse(xandy[0]), int.Parse(xandy[1]))));
+
 				if (!places[words[0]].relatedWithFrom.Any(x => x.Item1 == places[words[4]]))
 				{
-					places[words[0]].relatedWithFrom.Add((places[words[4]],line));
+					places[words[0]].relatedWithFrom.Add((places[words[4]], line));
 					places[words[0]].related.Add(([places[words[4]]], line));
 				}
 				if (!places[words[4]].relatedWithFrom.Any(x => x.Item1 == places[words[0]]))
 				{
-					places[words[4]].relatedWithFrom.Add((places[words[0]],line));
+					places[words[4]].relatedWithFrom.Add((places[words[0]], line));
 					places[words[4]].related.Add(([places[words[0]]], line));
 				}
 			}
@@ -80,7 +86,8 @@ public class Second
 			}
 		}
 
-		while (places["X"].Position == null) {
+		while (places["X"].Position == null)
+		{
 			bool found = false;
 			foreach (var line in lines)
 			{
@@ -126,139 +133,157 @@ public class Second
 					}
 
 
-					if (!found) {
+					if (!found)
+					{
 						if (places[words[0]].Position != null && places[words[3]].Position == null && places[words[5]].Position == null
 							&& places[words[3]].relatedWithFrom.Any(x => x.Item1 == places[words[5]])
 							)
 						{
-							var t = 0;
+							throw new NotImplementedException();
 						}
 
 						if (places[words[0]].Position == null && places[words[3]].Position != null && places[words[5]].Position == null
 							&& places[words[0]].relatedWithFrom.Any(x => x.Item1 == places[words[5]]))
 						{
-							var text = places[words[3]].relatedWithFrom.First(x => x.Item1 == places[words[5]]).Item2;
-							var w = text.Split(" ");
-
-							var xandy = w[2].Split(",");
-							Vector2 word3Minusword5 = new Vector2(int.Parse(xandy[0]), int.Parse(xandy[1]));
-							if (w[0] == words[5])
-							{
-								word3Minusword5 = -word3Minusword5;
-							}
-							places[words[5]].SetPosition((2 * places[words[0]].Position.Value - word3Minusword5) / 2);
-							
+							throw new NotImplementedException();
 						}
 
 						if (places[words[0]].Position == null && places[words[3]].Position == null && places[words[5]].Position != null
 							&& places[words[0]].relatedWithFrom.Any(x => x.Item1 == places[words[3]]))
 						{
-							var text = places[words[3]].relatedWithFrom.First(x => x.Item1 == places[words[5]]).Item2;
-							var w = text.Split(" ");
-
-							var xandy = w[2].Split(",");
-							Vector2 word3Minusword5 = new Vector2(int.Parse(xandy[0]), int.Parse(xandy[1]));
-							if (w[0] == words[5])
-							{
-								word3Minusword5 = -word3Minusword5;
-							}
-							places[words[5]].SetPosition((2 * places[words[0]].Position.Value - word3Minusword5) / 2);
-							
+							throw new NotImplementedException();
 						}
 
 						if (places[words[0]].Position != null && places[words[3]].Position == null && places[words[5]].Position == null
 							&& places[words[3]].relatedWithBetween.Any(x => x.Item1.Contains(places[words[5]]) && !x.Item1.Contains(places[words[0]])))
 						{
+							var te = places[words[3]].relatedWithBetween.First(x => x.Item1.Contains(places[words[5]]) && !x.Item1.Contains(places[words[0]])).Item1.First(x => x != places[words[5]]);
+							if (te.Position != null && te.Position != places[words[0]].Position)
+							{
+								throw new NotImplementedException();
+							}
 							var otherLine = places[words[3]].relatedWithBetween.First(x => x.Item1.Contains(places[words[5]]) && !x.Item1.Contains(places[words[0]])).Item2;
 							var splits = otherLine.Split(" ");
 							if (places[splits[0]].Position == null && ((words[3] == splits[3] && words[5] == splits[5]) || (words[3] == splits[5] && words[5] == splits[3])))
 							{
 								places[splits[0]].Position = places[words[0]].Position;
 							}
+							if (places[splits[3]].Position == null && words[0] == splits[0] && words[3] != splits[3] && words[5] == splits[5])
+							{
+								places[splits[3]].Position = places[words[3]].Position;
+							}
+							if (places[splits[3]].Position == null && words[0] == splits[0] && words[3] == splits[5] && words[5] != splits[3])
+							{
+								places[splits[3]].Position = places[words[5]].Position;
+							}
+							if (places[splits[5]].Position == null && words[0] == splits[0] && words[5] == splits[3] && words[3] != splits[5])
+							{
+								places[splits[5]].Position = places[words[3]].Position;
+							}
+							if (places[splits[5]].Position == null && words[0] == splits[0] && words[3] == splits[3] && words[5] != splits[5])
+							{
+								places[splits[5]].Position = places[words[5]].Position;
+							}
 						}
-							
+						if (places[words[0]].Position == null && places[words[3]].Position != null && places[words[5]].Position == null
+						   && places[words[0]].relatedWithBetween.Any(x => x.Item1.Contains(places[words[5]]) && !x.Item1.Contains(places[words[3]])))
+						{
+							var te = places[words[0]].relatedWithBetween.First(x => x.Item1.Contains(places[words[5]]) && !x.Item1.Contains(places[words[3]])).Item1.First(x => x != places[words[5]]);
+							if (te.Position != null && te.Position != places[words[3]].Position)
+							{
+								throw new NotImplementedException();
+							}
+							var otherLine = places[words[0]].relatedWithBetween.First(x => x.Item1.Contains(places[words[5]]) && !x.Item1.Contains(places[words[3]])).Item2;
+							var splits = otherLine.Split(" ");
+							if (places[splits[0]].Position == null && ((words[3] == splits[3] && words[5] == splits[5]) || (words[3] == splits[5] && words[5] == splits[3])))
+							{
+								places[splits[0]].Position = places[words[0]].Position;
+							}
+							if (places[splits[3]].Position == null && words[0] == splits[0] && words[3] != splits[3] && words[5] == splits[5])
+							{
+								places[splits[3]].Position = places[words[3]].Position;
+							}
+							if (places[splits[3]].Position == null && words[0] == splits[0] && words[3] == splits[5] && words[5] != splits[3])
+							{
+								places[splits[3]].Position = places[words[5]].Position;
+							}
+							if (places[splits[5]].Position == null && words[0] == splits[0] && words[5] == splits[3] && words[3] != splits[5])
+							{
+								places[splits[5]].Position = places[words[3]].Position;
+							}
+							if (places[splits[5]].Position == null && words[0] == splits[0] && words[3] == splits[3] && words[5] != splits[5])
+							{
+								places[splits[5]].Position = places[words[5]].Position;
+							}
+						}
+						if (places[words[0]].Position == null && places[words[3]].Position == null && places[words[5]].Position != null
+							&& places[words[0]].relatedWithBetween.Any(x => x.Item1.Contains(places[words[3]]) && !x.Item1.Contains(places[words[5]])))
+						{
+							var te = places[words[0]].relatedWithBetween.First(x => x.Item1.Contains(places[words[3]]) && !x.Item1.Contains(places[words[5]])).Item1.First(x => x != places[words[3]]);
+							if (te.Position != null && te.Position != places[words[5]].Position)
+							{
+								throw new NotImplementedException();
+							}
+							var otherLine = places[words[0]].relatedWithBetween.First(x => x.Item1.Contains(places[words[3]]) && !x.Item1.Contains(places[words[5]])).Item2;
+							var splits = otherLine.Split(" ");
+							if (places[splits[0]].Position == null && ((words[3] == splits[3] && words[5] == splits[5]) || (words[3] == splits[5] && words[5] == splits[3])))
+							{
+								places[splits[0]].Position = places[words[0]].Position;
+							}
+							if (places[splits[3]].Position == null && words[0] == splits[0] && words[3] != splits[3] && words[5] == splits[5])
+							{
+								places[splits[3]].Position = places[words[3]].Position;
+							}
+							if (places[splits[3]].Position == null && words[0] == splits[0] && words[3] == splits[5] && words[5] != splits[3])
+							{
+								places[splits[3]].Position = places[words[5]].Position;
+							}
+							if (places[splits[5]].Position == null && words[0] == splits[0] && words[5] == splits[3] && words[3] != splits[5])
+							{
+								places[splits[5]].Position = places[words[3]].Position;
+							}
+							if (places[splits[5]].Position == null && words[0] == splits[0] && words[3] == splits[3] && words[5] != splits[5])
+							{
+								places[splits[5]].Position = places[words[5]].Position;
+							}
+						}
+
+						if (places[words[0]].Position != null && places[words[3]].Position == null && places[words[5]].Position == null)
+						{
+							var relatedWithFrom = places[words[3]].relatedWithFrom;
+							var relatedWithFrom2 = places[words[5]].relatedWithFrom;
+							foreach (var rel in relatedWithFrom)
+							{
+								foreach (var rel2 in relatedWithFrom2)
+								{
+									if (rel.Item1.relatedWithBetween.Any(x => x.Item1.Contains(rel2.Item1)))
+									{
+										var connected = rel.Item1.relatedWithBetween.First(x => x.Item1.Contains(rel2.Item1));
+										var placeThatWeCanCalculate = connected.Item1.First(x => x != rel.Item1 && x != rel2.Item1);
+										var sp = connected.Item2.Split(" ");
+										Place[] between = new[] { places[sp[3]], places[sp[5]] };
+										if (between.Contains(rel.Item1) && between.Contains(rel2.Item1))
+										{
+											var t = 0;
+											var m1 = places[words[3]].offsets.First(x => x.Item1 == rel.Item1 || x.Item1 == rel2.Item1).Item2;
+											var m2 = places[words[5]].offsets.First(x => x.Item1 == rel.Item1 || x.Item1 == rel2.Item1).Item2;
+											placeThatWeCanCalculate.Position = places[words[0]].Position - ((m1 + m2) / 2);
+										}
+									}
+								}
+							}
+						}
+
+					}
 
 
-
-			/*
-			List<Place> temp = new List<Place>() { places[words[0]] };
-			foreach (var m in places[words[0]].related)
-			{
-				temp.AddRange(m.Item1);
-			}
-			var solved = temp.Distinct().Where(x => x.Position != null).Count();
-			var unik = temp.Distinct().Count();
-			var unsolved = temp.Distinct().Where(x => x.Position == null).Count();
-			if (solved + 1 >= unik && unsolved <= places[words[0]].related.Count() && unsolved > 0)
-			{
-				var wtf = 0;
-			}
-
-			List<Place> temp2 = new List<Place>() { places[words[3]] };
-			foreach (var m in places[words[3]].related)
-			{
-				temp2.AddRange(m.Item1);
-			}
-			var solved2 = temp2.Distinct().Where(x => x.Position != null).Count();
-			var unik2 = temp2.Distinct().Count();
-			var unsolved2 = temp2.Distinct().Where(x => x.Position == null).Count();
-			if (solved2 + 1 >= unik2 && unsolved2 <= places[words[3]].related.Count() && unsolved2 > 0)
-			{
-				var wtf = 0;
-			}
-
-			List<Place> temp3 = new List<Place>() { places[words[5]] };
-			foreach (var m in places[words[5]].related)
-			{
-				temp3.AddRange(m.Item1);
-			}
-			var solved3 = temp3.Distinct().Where(x => x.Position != null).Count();
-			var unik3 = temp3.Distinct().Count();
-			var unsolved3 = temp3.Distinct().Where(x => x.Position == null).Count();
-			if (solved3 + 1 >= unik3 && unsolved3 <= places[words[5]].related.Count() && unsolved3 > 0)
-			{
-				var wtf = 0;
-			}
-			*/
-		}
-
-
-	}
+				}
 			}
 
 			var test = places.Where(x => x.Value.Position != null).Count();
 		}
 
-		Console.WriteLine(places["B"].Position);
-	}
-
-
-
-	private bool loopRelated(Place place, Place endPlace)
-	{
-		Queue<Place> queue = new Queue<Place>();
-		List<Place> visited = new List<Place>();
-		queue.Enqueue(place);
-		while (queue.Count > 0)
-		{
-			var currentPlace = queue.Dequeue();
-
-			foreach (var t in currentPlace.relatedWithFrom)
-			{
-				var pl = t.Item1;
-				if (!visited.Contains(pl) && !queue.Contains(pl))
-				{
-					queue.Enqueue(pl);
-				}
-			}
-			visited.Add(currentPlace);
-			if (currentPlace == endPlace)
-			{
-				Console.WriteLine("MAYBE A GOOD START ----> " + currentPlace.Name);
-				return true;
-			}
-		}
-		return false;
+		Console.WriteLine(places["X"].Position.Value.X + "," + places["X"].Position.Value.Y);
 	}
 
 	private bool IsAt(string text)
@@ -277,7 +302,7 @@ public class Second
 		return words[2] == "between";
 	}
 
-	
+
 }
 public class Place
 {
@@ -293,7 +318,8 @@ public class Place
 
 	public bool IsAt = false;
 
-	public List<(Place,string)> relatedWithFrom = new List<(Place, string)>();
+	public List<(Place, Vector2)> offsets = new List<(Place, Vector2)>();
+	public List<(Place, string)> relatedWithFrom = new List<(Place, string)>();
 	public List<(List<Place>, string)> relatedWithBetween = new List<(List<Place>, string)>();
 	public List<(List<Place>, string)> related = new List<(List<Place>, string)>();
 }
